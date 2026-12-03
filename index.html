@@ -685,13 +685,21 @@ document.querySelectorAll(".result-number").forEach(el=>countObserver.observe(el
 <script>
 const menu=document.getElementById('menu'),nav=document.getElementById('navlinks');if(menu&&nav){menu.setAttribute('aria-expanded','false');menu.addEventListener('click',()=>{const isOpen=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(isOpen));menu.setAttribute('aria-label',isOpen?'Fermer le menu':'Ouvrir le menu');menu.textContent=isOpen?'✕':'☰'});nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');menu.setAttribute('aria-expanded','false');menu.setAttribute('aria-label','Ouvrir le menu');menu.textContent='☰'}));document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){nav.classList.remove('open');menu.setAttribute('aria-expanded','false');menu.setAttribute('aria-label','Ouvrir le menu');menu.textContent='☰';menu.focus()}})}
 document.getElementById('year').textContent=new Date().getFullYear();
-/* Apparition progressive des contenus au défilement */
+/* Animations déclenchées à chaque entrée dans la zone visible */
 const revealTargets=document.querySelectorAll('.section-head,.trust-item,.about-points .point,.solution,.training-art>div,.project,.contact-item,.footer-grid>div,.services-grid>.card,.catalogue-grid>.card,.training-grid>.card,.faq-item');
 revealTargets.forEach((el,i)=>{el.classList.add('reveal');el.style.transitionDelay=(i%4)*90+'ms'});
 if('IntersectionObserver' in window){
- const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('visible');observer.unobserve(entry.target)}}),{threshold:.08,rootMargin:'0px 0px -24px 0px'});
+ const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
+  if(entry.isIntersecting){
+   entry.target.classList.add('visible');
+  }else{
+   entry.target.classList.remove('visible');
+  }
+ }),{threshold:.06,rootMargin:'-8% 0px -8% 0px'});
  document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
-}else{document.querySelectorAll('.reveal').forEach(el=>el.classList.add('visible'))}
+}else{
+ document.querySelectorAll('.reveal').forEach(el=>el.classList.add('visible'));
+}
 
 function bindWhatsAppForm(formId,buildMessage){
  const form=document.getElementById(formId);
