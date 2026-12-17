@@ -1,9 +1,9 @@
-const { cors, rejectMethod, send, createSession, setSessionCookie, readBody, verifyPassword } = require("../_lib/admin-auth");
+const { cors, rejectMethod, send, createSession, isAllowedOrigin, readBody, verifyPassword } = require("../_lib/admin-auth");
 
 module.exports = async function handler(req, res) {
   cors(req, res);
   if (rejectMethod(req, res, ["POST"])) return;
-  if (req.headers.origin !== "https://soriteh.github.io") return send(req, res, 403, { error: "Origine non autorisée." });
+  if (!isAllowedOrigin(req.headers.origin)) return send(req, res, 403, { error: "Origine non autorisée." });
   if (!process.env.ADMIN_PASSWORD_HASH || !process.env.SESSION_SECRET || process.env.SESSION_SECRET.length < 32) {
     return send(req, res, 503, { error: "Configuration administrateur incomplète sur le serveur." });
   }
