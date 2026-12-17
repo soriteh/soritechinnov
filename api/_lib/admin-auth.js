@@ -2,11 +2,13 @@ const crypto = require("crypto");
 
 const COOKIE = "sib_admin_session";
 const SESSION_SECONDS = 8 * 60 * 60;
-const ALLOWED_ORIGIN = "https://soriteh.github.io";
+const ALLOWED_ORIGINS = new Set(["https://soriteh.github.io", "https://soritechinnov-admin-api.vercel.app"]);
+
+function isAllowedOrigin(origin) { return ALLOWED_ORIGINS.has(origin); }
 
 function cors(req, res) {
   const origin = req.headers.origin;
-  if (origin === ALLOWED_ORIGIN) {
+  if (isAllowedOrigin(origin)) {
     res.setHeader("Access-Control-Allow-Origin", origin);
     res.setHeader("Access-Control-Allow-Credentials", "true");
     res.setHeader("Vary", "Origin");
@@ -125,6 +127,6 @@ async function verifyPassword(password) {
 }
 
 module.exports = {
-  cors, rejectMethod, send, createSession, verifySession,
+  cors, rejectMethod, send, createSession, verifySession, isAllowedOrigin,
   setSessionCookie, clearSessionCookie, readBody, verifyPassword
 };
