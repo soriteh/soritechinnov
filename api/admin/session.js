@@ -1,4 +1,4 @@
-const { cors, rejectMethod, send, verifySession } = require("../../lib/admin-auth");
+const { cors, rejectMethod, send, verifySession } = require("../_lib/admin-auth");
 
 module.exports = function handler(req, res) {
   cors(req, res);
