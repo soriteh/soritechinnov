@@ -653,10 +653,43 @@ const countObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{
 document.querySelectorAll(".result-number").forEach(el=>countObserver.observe(el));
 
 
+/* Chargement des textes administrables depuis le fichier JSON publié avec le site */
+window.__sibContentPromise = (async () => {
+  try {
+    const response = await fetch('/soritechinnov/content/site-content.json?v=' + Date.now(), { cache: 'no-store' });
+    if (!response.ok) return null;
+    const data = await response.json();
+    const setText = (selector, value) => {
+      const el = document.querySelector(selector);
+      if (el && typeof value === 'string') el.textContent = value;
+    };
+    setText('.hero .eyebrow', data.hero?.kicker);
+    const title = document.querySelector('.hero h1');
+    if (title) {
+      const highlight = title.querySelector('span');
+      if (title.firstChild && title.firstChild.nodeType === Node.TEXT_NODE) title.firstChild.nodeValue = data.hero?.titleLead || title.firstChild.nodeValue;
+      if (highlight && data.hero?.titleHighlight) highlight.textContent = data.hero.titleHighlight;
+    }
+    setText('.hero-description .typewriter-text', data.hero?.description ? ' ' + data.hero.description : undefined);
+    setText('#services .section-head h2', data.services?.heading);
+    setText('#services .section-head p', data.services?.description);
+    setText('#formations .training h2', data.formations?.heading);
+    setText('#formations .training p', data.formations?.description);
+    setText('#contact .contact-grid > div h2', data.contact?.heading);
+    setText('#contact .contact-grid > div > p', data.contact?.description);
+    setText('#contact .contact-item:nth-child(2) small', data.contact?.phoneDisplay);
+    return data;
+  } catch (error) {
+    console.warn('Contenu SIB distant indisponible :', error);
+    return null;
+  }
+})();
+
 /* Saisie progressive du texte d'introduction */
-(()=>{
+ (async()=>{
  const el=document.querySelector(".typewriter-text");
  if(!el)return;
+ if(window.__sibContentPromise) await window.__sibContentPromise;
  const full=el.textContent;
  const reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
  if(reduce){el.textContent=full;return}

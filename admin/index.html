@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#071A36">
+<title>Administration | Soritech Innov Business</title>
+<style>
+:root{--blue:#0057B9;--navy:#071A36;--orange:#FF7800;--ink:#13233d;--muted:#687891;--line:#e5ebf3;--bg:#f4f7fb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,Segoe UI,sans-serif}
+button,input,textarea{font:inherit}.shell{min-height:100vh;display:grid;grid-template-columns:250px 1fr}
+aside{background:var(--navy);color:white;padding:28px 18px;display:flex;flex-direction:column;gap:26px}.brand{display:flex;align-items:center;gap:12px;padding:0 8px}.mark{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--blue),var(--orange));display:grid;place-items:center;font-weight:900;font-size:20px}.brand strong{display:block;font-size:13px;line-height:1.25}.brand small{color:#aebfd5;font-size:10px;letter-spacing:1px}.nav-label{color:#91a7c5;font-size:10px;text-transform:uppercase;letter-spacing:1.5px;padding:0 10px}.nav-item{display:flex;gap:11px;align-items:center;padding:12px;border-radius:9px;color:#dce7f6;font-size:13px}.nav-item.active{background:#ffffff14;color:white;border-left:3px solid var(--orange)}.side-foot{margin-top:auto;color:#91a7c5;font-size:11px;padding:10px}
+main{padding:34px clamp(20px,4vw,58px);max-width:1200px;width:100%;margin:0 auto}.top{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:30px}.eyebrow{color:var(--blue);font-weight:800;letter-spacing:1.6px;text-transform:uppercase;font-size:10px}.top h1{font-size:28px;margin:5px 0 0;letter-spacing:-.8px}.user-pill{background:white;border:1px solid var(--line);border-radius:999px;padding:9px 14px;font-size:12px;color:var(--muted)}
+.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:25px;box-shadow:0 12px 34px #071a3608;margin-bottom:20px}.panel h2{font-size:17px;margin:0 0 5px}.sub{color:var(--muted);font-size:12px;margin:0 0 22px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.field{display:flex;flex-direction:column;gap:7px}.field.full{grid-column:1/-1}label{font-size:12px;font-weight:750;color:#34445e}input,textarea{width:100%;border:1px solid #dce4ee;border-radius:9px;padding:12px 13px;color:var(--ink);background:#fff;outline:none}textarea{min-height:110px;resize:vertical}input:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #0057b914}.actions{display:flex;align-items:center;gap:12px;margin-top:22px;flex-wrap:wrap}.btn{border:0;border-radius:9px;padding:12px 18px;font-weight:750;font-size:12px;cursor:pointer}.primary{background:var(--orange);color:white}.secondary{background:#edf3fa;color:var(--navy)}.logout{background:#ffffff15;color:#fff;border:1px solid #ffffff25}.status{font-size:12px;color:var(--muted)}.status.error{color:#b42318}.status.ok{color:#087443}
+.login-wrap{max-width:430px;margin:8vh auto}.login-brand{justify-content:center;margin-bottom:28px}.login-card{background:white;border:1px solid var(--line);border-radius:18px;padding:30px;box-shadow:0 20px 60px #071a3615}.login-card h1{font-size:23px;margin:0 0 5px}.login-card p{font-size:13px;color:var(--muted);margin:0 0 24px}.login-card .field{margin-bottom:17px}.login-card button{width:100%}.security-note{font-size:11px;color:var(--muted);text-align:center;margin-top:18px}
+[hidden]{display:none!important}
+@media(max-width:760px){.shell{grid-template-columns:1fr}aside{padding:15px 18px;gap:12px}.nav-label,.nav-item,.side-foot{display:none}.brand{padding:0}.logout{margin-left:auto}.top{align-items:flex-start}.top h1{font-size:23px}.grid{grid-template-columns:1fr}.field.full{grid-column:auto}main{padding:22px 15px}.panel{padding:19px}}
+</style>
+</head>
+<body>
+<section class="login-wrap" id="loginView">
+ <div class="brand login-brand"><div class="mark">SIB</div><div><strong>SORITECH INNOV BUSINESS</strong><small>INNOVER • DÉVELOPPER • CONNECTER</small></div></div>
+ <div class="login-card"><span class="eyebrow">Espace sécurisé</span><h1>Administration SIB</h1><p>Connectez-vous pour gérer le contenu du site officiel.</p>
+  <form id="loginForm"><div class="field"><label for="password">Mot de passe administrateur</label><input id="password" type="password" autocomplete="current-password" required maxlength="256"></div><button class="btn primary" id="loginButton">Se connecter</button><div class="status" id="loginStatus" role="status" aria-live="polite" style="margin-top:12px"></div></form>
+ </div><div class="security-note">Accès réservé aux administrateurs autorisés.</div>
+</section>
+<div class="shell" id="appView" hidden>
+ <aside><div class="brand"><div class="mark">SIB</div><div><strong>SORITECH INNOV BUSINESS</strong><small>ADMINISTRATION</small></div></div><div class="nav-label">Gestion du site</div><div class="nav-item active">▦ &nbsp; Contenu du site</div><div class="nav-item">◈ &nbsp; Paramètres</div><div class="side-foot">Espace d'administration sécurisé<br>Version initiale</div><button class="btn logout" id="logoutButton">Déconnexion</button></aside>
+ <main><div class="top"><div><div class="eyebrow">Tableau de bord / Contenu</div><h1>Gestion du site vitrine</h1></div><div class="user-pill">Administrateur SIB</div></div>
+ <div class="panel"><h2>Page d'accueil</h2><p class="sub">Modifiez les textes principaux affichés sur le site public.</p><div class="grid">
+  <div class="field"><label for="heroKicker">Accroche supérieure</label><input id="heroKicker" maxlength="100"></div>
+  <div class="field"><label for="heroTitleLead">Titre principal — première partie</label><input id="heroTitleLead" maxlength="140"></div>
+  <div class="field"><label for="heroTitleHighlight">Titre principal — partie orange</label><input id="heroTitleHighlight" maxlength="100"></div>
+  <div class="field full"><label for="heroDescription">Description d'accueil</label><textarea id="heroDescription" maxlength="600"></textarea></div>
+ </div></div>
+ <div class="panel"><h2>Services</h2><p class="sub">Titre et présentation de la section des services.</p><div class="grid">
+  <div class="field"><label for="servicesHeading">Titre de section</label><input id="servicesHeading" maxlength="180"></div>
+  <div class="field full"><label for="servicesDescription">Description</label><textarea id="servicesDescription" maxlength="600"></textarea></div>
+ </div></div>
+ <div class="panel"><h2>Formations</h2><p class="sub">Présentation de l'offre de formation.</p><div class="grid">
+  <div class="field"><label for="formationsHeading">Titre</label><input id="formationsHeading" maxlength="180"></div>
+  <div class="field full"><label for="formationsDescription">Description</label><textarea id="formationsDescription" maxlength="600"></textarea></div>
+ </div></div>
+ <div class="panel"><h2>Contact</h2><p class="sub">Informations de présentation de la section contact.</p><div class="grid">
+  <div class="field"><label for="contactHeading">Titre</label><input id="contactHeading" maxlength="180"></div>
+  <div class="field"><label for="contactPhone">Téléphones affichés</label><input id="contactPhone" maxlength="100"></div>
+  <div class="field full"><label for="contactDescription">Description</label><textarea id="contactDescription" maxlength="600"></textarea></div>
+ </div><div class="actions"><button class="btn primary" id="saveButton">Enregistrer et publier</button><button class="btn secondary" id="reloadButton">Recharger</button><span class="status" id="saveStatus" role="status" aria-live="polite"></span></div></div>
+ </main>
+</div>
+<script>
+const API="https://soritechinnov-admin-api.vercel.app/api/admin";
+const $=id=>document.getElementById(id);
+let sessionToken=sessionStorage.getItem("sib_admin_token")||"";
+const defaults={
+ hero:{kicker:"Technologie · Innovation · Performance",titleLead:"Le numérique au service de",titleHighlight:"vos ambitions.",description:"accompagne les entreprises, les organisations et les particuliers avec des services informatiques, des solutions numériques et des formations adaptées à leurs besoins."},
+ services:{heading:"Des compétences pour faire avancer vos activités.",description:"SIB accompagne les entreprises, organisations et particuliers avec une approche globale : comprendre vos enjeux, mobiliser les bonnes compétences et vous proposer une solution adaptée."},
+ formations:{heading:"Apprenez. Pratiquez. Progressez.",description:"SIB propose des formations orientées pratique pour renforcer vos compétences numériques et professionnelles."},
+ contact:{heading:"Parlons de votre prochain projet.",description:"Notre équipe est à votre écoute pour vos besoins informatiques, numériques, de formation et de communication.",phoneDisplay:"+224 624 89 52 98 · +224 614 13 89 64"}
+};
+function setStatus(id,message,type=""){const el=$(id);el.textContent=message;el.className="status "+type}
+async function api(path,options={}){const headers={"Content-Type":"application/json",...(sessionToken?{"Authorization":"Bearer "+sessionToken}:{}),...(options.headers||{})};const response=await fetch(API+path,{...options,credentials:"omit",headers});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"Erreur serveur.");return data}
+function showApp(on){$("loginView").hidden=on;$("appView").hidden=!on}
+function fill(data){const d={...defaults,...data,hero:{...defaults.hero,...data.hero},services:{...defaults.services,...data.services},formations:{...defaults.formations,...data.formations},contact:{...defaults.contact,...data.contact}};
+ $("heroKicker").value=d.hero.kicker;$("heroTitleLead").value=d.hero.titleLead;$("heroTitleHighlight").value=d.hero.titleHighlight;$("heroDescription").value=d.hero.description;
+ $("servicesHeading").value=d.services.heading;$("servicesDescription").value=d.services.description;
+ $("formationsHeading").value=d.formations.heading;$("formationsDescription").value=d.formations.description;
+ $("contactHeading").value=d.contact.heading;$("contactDescription").value=d.contact.description;$("contactPhone").value=d.contact.phoneDisplay;
+}
+function collect(){return {hero:{kicker:$("heroKicker").value.trim(),titleLead:$("heroTitleLead").value.trim(),titleHighlight:$("heroTitleHighlight").value.trim(),description:$("heroDescription").value.trim()},services:{heading:$("servicesHeading").value.trim(),description:$("servicesDescription").value.trim()},formations:{heading:$("formationsHeading").value.trim(),description:$("formationsDescription").value.trim()},contact:{heading:$("contactHeading").value.trim(),description:$("contactDescription").value.trim(),phoneDisplay:$("contactPhone").value.trim()}}}
+async function loadContent(){setStatus("saveStatus","Chargement…");const data=await api("/content");fill(data);setStatus("saveStatus","Contenu chargé.","ok")}
+async function checkSession(){try{const s=await api("/session");if(s.authenticated){showApp(true);await loadContent()}else showApp(false)}catch{showApp(false)}}
+$("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginButton").disabled=true;setStatus("loginStatus","Vérification…");try{const result=await api("/login",{method:"POST",body:JSON.stringify({password:$("password").value})});sessionToken=result.token;sessionStorage.setItem("sib_admin_token",sessionToken);$("password").value="";showApp(true);await loadContent()}catch(err){setStatus("loginStatus",err.message,"error")}finally{$("loginButton").disabled=false}});
+$("logoutButton").addEventListener("click",async()=>{try{await api("/logout",{method:"POST"})}finally{sessionToken="";sessionStorage.removeItem("sib_admin_token");showApp(false)}});
+$("reloadButton").addEventListener("click",()=>loadContent().catch(e=>setStatus("saveStatus",e.message,"error")));
+$("saveButton").addEventListener("click",async()=>{$("saveButton").disabled=true;setStatus("saveStatus","Enregistrement et publication…");try{const result=await api("/content",{method:"PUT",body:JSON.stringify(collect())});setStatus("saveStatus","Modifications enregistrées. Publication GitHub Pages en cours.","ok")}catch(e){setStatus("saveStatus",e.message,"error")}finally{$("saveButton").disabled=false}});
+checkSession();
+</script>
+</body></html>
