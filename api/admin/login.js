@@ -1,4 +1,4 @@
-const { cors, rejectMethod, send, createSession, setSessionCookie, readBody, verifyPassword } = require("../../lib/admin-auth");
+const { cors, rejectMethod, send, createSession, setSessionCookie, readBody, verifyPassword } = require("../_lib/admin-auth");
 
 module.exports = async function handler(req, res) {
   cors(req, res);
