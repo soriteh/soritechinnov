@@ -19,6 +19,12 @@ const COLLECTIONS = {
 };
 const LIMITS = { title:140,category:80,description:500,image:500,client:120,year:4,level:80,duration:80,website:300 };
 
+function validWebUrl(value) {
+  if (value === undefined || value === "") return true;
+  try { const url = new URL(value); return url.protocol === "https:" || url.protocol === "http:"; }
+  catch { return false; }
+}
+
 function validContent(value) {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   if (!REQUIRED_TEXT.every(([g,k,max]) => value[g] && typeof value[g][k] === "string" && value[g][k].trim() && value[g][k].length <= max)) return false;
@@ -30,6 +36,7 @@ function validContent(value) {
       for (const field of fields) {
         if (item[field] !== undefined && (typeof item[field] !== "string" || item[field].length > (LIMITS[field] || 500))) return false;
       }
+      if (!validWebUrl(item.image) || !validWebUrl(item.website)) return false;
       if (item.active !== undefined && typeof item.active !== "boolean") return false;
     }
   }
@@ -38,6 +45,8 @@ function validContent(value) {
     for (const [k,max] of Object.entries({companyName:120,companySlogan:160,companyAddress:180,companyEmail:160,companyWebsite:180})) {
       if (value.settings[k] !== undefined && (typeof value.settings[k] !== "string" || value.settings[k].length > max)) return false;
     }
+    if (!validWebUrl(value.settings.companyWebsite)) return false;
+    if (value.settings.companyEmail && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(value.settings.companyEmail)) return false;
   }
   return true;
 }
