@@ -1,4 +1,4 @@
-const { cors, rejectMethod, send, verifySession, readBody } = require("../../lib/admin-auth");
+const { cors, rejectMethod, send, verifySession, readBody } = require("../_lib/admin-auth");
 
 const OWNER = "soriteh";
 const REPO = "soritechinnov";
