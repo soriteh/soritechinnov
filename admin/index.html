@@ -51,6 +51,7 @@ main{padding:34px clamp(20px,4vw,58px);max-width:1200px;width:100%;margin:0 auto
 <script>
 const API="https://soritechinnov-admin-api.vercel.app/api/admin";
 const $=id=>document.getElementById(id);
+let sessionToken=sessionStorage.getItem("sib_admin_token")||"";
 const defaults={
  hero:{kicker:"Technologie · Innovation · Performance",titleLead:"Le numérique au service de",titleHighlight:"vos ambitions.",description:"accompagne les entreprises, les organisations et les particuliers avec des services informatiques, des solutions numériques et des formations adaptées à leurs besoins."},
  services:{heading:"Des compétences pour faire avancer vos activités.",description:"SIB accompagne les entreprises, organisations et particuliers avec une approche globale : comprendre vos enjeux, mobiliser les bonnes compétences et vous proposer une solution adaptée."},
@@ -58,7 +59,7 @@ const defaults={
  contact:{heading:"Parlons de votre prochain projet.",description:"Notre équipe est à votre écoute pour vos besoins informatiques, numériques, de formation et de communication.",phoneDisplay:"+224 624 89 52 98 · +224 614 13 89 64"}
 };
 function setStatus(id,message,type=""){const el=$(id);el.textContent=message;el.className="status "+type}
-async function api(path,options={}){const response=await fetch(API+path,{...options,credentials:"include",headers:{"Content-Type":"application/json",...(options.headers||{})}});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"Erreur serveur.");return data}
+async function api(path,options={}){const headers={"Content-Type":"application/json",...(sessionToken?{"Authorization":"Bearer "+sessionToken}:{}),...(options.headers||{})};const response=await fetch(API+path,{...options,credentials:"omit",headers});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"Erreur serveur.");return data}
 function showApp(on){$("loginView").hidden=on;$("appView").hidden=!on}
 function fill(data){const d={...defaults,...data,hero:{...defaults.hero,...data.hero},services:{...defaults.services,...data.services},formations:{...defaults.formations,...data.formations},contact:{...defaults.contact,...data.contact}};
  $("heroKicker").value=d.hero.kicker;$("heroTitleLead").value=d.hero.titleLead;$("heroTitleHighlight").value=d.hero.titleHighlight;$("heroDescription").value=d.hero.description;
@@ -69,8 +70,8 @@ function fill(data){const d={...defaults,...data,hero:{...defaults.hero,...data.
 function collect(){return {hero:{kicker:$("heroKicker").value.trim(),titleLead:$("heroTitleLead").value.trim(),titleHighlight:$("heroTitleHighlight").value.trim(),description:$("heroDescription").value.trim()},services:{heading:$("servicesHeading").value.trim(),description:$("servicesDescription").value.trim()},formations:{heading:$("formationsHeading").value.trim(),description:$("formationsDescription").value.trim()},contact:{heading:$("contactHeading").value.trim(),description:$("contactDescription").value.trim(),phoneDisplay:$("contactPhone").value.trim()}}}
 async function loadContent(){setStatus("saveStatus","Chargement…");const data=await api("/content");fill(data);setStatus("saveStatus","Contenu chargé.","ok")}
 async function checkSession(){try{const s=await api("/session");if(s.authenticated){showApp(true);await loadContent()}else showApp(false)}catch{showApp(false)}}
-$("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginButton").disabled=true;setStatus("loginStatus","Vérification…");try{await api("/login",{method:"POST",body:JSON.stringify({password:$("password").value})});$("password").value="";showApp(true);await loadContent()}catch(err){setStatus("loginStatus",err.message,"error")}finally{$("loginButton").disabled=false}});
-$("logoutButton").addEventListener("click",async()=>{try{await api("/logout",{method:"POST"})}finally{showApp(false)}});
+$("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginButton").disabled=true;setStatus("loginStatus","Vérification…");try{const result=await api("/login",{method:"POST",body:JSON.stringify({password:$("password").value})});sessionToken=result.token;sessionStorage.setItem("sib_admin_token",sessionToken);$("password").value="";showApp(true);await loadContent()}catch(err){setStatus("loginStatus",err.message,"error")}finally{$("loginButton").disabled=false}});
+$("logoutButton").addEventListener("click",async()=>{try{await api("/logout",{method:"POST"})}finally{sessionToken="";sessionStorage.removeItem("sib_admin_token");showApp(false)}});
 $("reloadButton").addEventListener("click",()=>loadContent().catch(e=>setStatus("saveStatus",e.message,"error")));
 $("saveButton").addEventListener("click",async()=>{$("saveButton").disabled=true;setStatus("saveStatus","Enregistrement et publication…");try{const result=await api("/content",{method:"PUT",body:JSON.stringify(collect())});setStatus("saveStatus","Modifications enregistrées. Publication GitHub Pages en cours.","ok")}catch(e){setStatus("saveStatus",e.message,"error")}finally{$("saveButton").disabled=false}});
 checkSession();
