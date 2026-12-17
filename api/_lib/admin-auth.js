@@ -84,6 +84,11 @@ function clearSessionCookie(res) {
 }
 
 function readBody(req) {
+  if (req.body && typeof req.body === "object" && !Buffer.isBuffer(req.body)) return Promise.resolve(req.body);
+  if (typeof req.body === "string") {
+    try { return Promise.resolve(req.body ? JSON.parse(req.body) : {}); }
+    catch { return Promise.reject(new Error("Corps JSON invalide.")); }
+  }
   return new Promise((resolve, reject) => {
     let raw = "";
     req.on("data", chunk => {
