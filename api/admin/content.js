@@ -5,19 +5,41 @@ const REPO = "soritechinnov";
 const PATH = "content/site-content.json";
 const API = `https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}`;
 
+const REQUIRED_TEXT = [
+  ["hero","kicker",100],["hero","titleLead",140],["hero","titleHighlight",100],["hero","description",600],
+  ["services","heading",180],["services","description",600],["formations","heading",180],["formations","description",600],
+  ["contact","heading",180],["contact","description",600],["contact","phoneDisplay",100]
+];
+const COLLECTIONS = {
+  servicesItems: ["title","category","description","image"],
+  products: ["title","category","description","image"],
+  projects: ["title","client","year","description","image"],
+  formationsItems: ["title","level","duration","description","image"],
+  partners: ["title","website","image"]
+};
+const LIMITS = { title:140,category:80,description:500,image:500,client:120,year:4,level:80,duration:80,website:300 };
+
 function validContent(value) {
-  const fields = [
-    ["hero", "kicker", 100], ["hero", "titleLead", 140], ["hero", "titleHighlight", 100],
-    ["hero", "description", 600], ["services", "heading", 180], ["services", "description", 600],
-    ["formations", "heading", 180], ["formations", "description", 600],
-    ["contact", "heading", 180], ["contact", "description", 600],
-    ["contact", "phoneDisplay", 100]
-  ];
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
-  return fields.every(([group, key, max]) =>
-    value[group] && typeof value[group][key] === "string" &&
-    value[group][key].trim().length > 0 && value[group][key].length <= max
-  );
+  if (!REQUIRED_TEXT.every(([g,k,max]) => value[g] && typeof value[g][k] === "string" && value[g][k].trim() && value[g][k].length <= max)) return false;
+  for (const [key, fields] of Object.entries(COLLECTIONS)) {
+    if (value[key] === undefined) continue;
+    if (!Array.isArray(value[key]) || value[key].length > 250) return false;
+    for (const item of value[key]) {
+      if (!item || typeof item !== "object" || Array.isArray(item) || typeof item.title !== "string" || !item.title.trim()) return false;
+      for (const field of fields) {
+        if (item[field] !== undefined && (typeof item[field] !== "string" || item[field].length > (LIMITS[field] || 500))) return false;
+      }
+      if (item.active !== undefined && typeof item.active !== "boolean") return false;
+    }
+  }
+  if (value.settings !== undefined) {
+    if (!value.settings || typeof value.settings !== "object" || Array.isArray(value.settings)) return false;
+    for (const [k,max] of Object.entries({companyName:120,companySlogan:160,companyAddress:180,companyEmail:160,companyWebsite:180})) {
+      if (value.settings[k] !== undefined && (typeof value.settings[k] !== "string" || value.settings[k].length > max)) return false;
+    }
+  }
+  return true;
 }
 
 async function githubRequest(method, body) {
@@ -44,7 +66,7 @@ async function githubRequest(method, body) {
 
 module.exports = async function handler(req, res) {
   cors(req, res);
-  if (rejectMethod(req, res, ["GET", "PUT"])) return;
+  if (rejectMethod(req, res, ["GET","PUT"])) return;
   if (!verifySession(req)) return send(req, res, 401, { error: "Session expirée. Veuillez vous reconnecter." });
   try {
     if (req.method === "GET") {
@@ -53,19 +75,13 @@ module.exports = async function handler(req, res) {
       return send(req, res, 200, JSON.parse(decoded));
     }
     const content = await readBody(req);
-    if (!validContent(content)) return send(req, res, 400, { error: "Certains champs sont manquants ou trop longs." });
-    let sha;
-    try {
-      const current = await githubRequest("GET");
-      sha = current.sha;
-    } catch (error) {
-      if (error.status !== 404) throw error;
-    }
+    if (!validContent(content)) return send(req, res, 400, { error: "Contenu invalide : vérifiez les champs obligatoires et les limites de taille." });
+    const current = await githubRequest("GET");
     const result = await githubRequest("PUT", {
       message: "Mise à jour du contenu du site SIB depuis l'administration",
       content: Buffer.from(JSON.stringify(content, null, 2) + "\n").toString("base64"),
       branch: process.env.GITHUB_BRANCH || "main",
-      ...(sha ? { sha } : {})
+      sha: current.sha
     });
     return send(req, res, 200, { saved: true, commit: result.commit && result.commit.sha });
   } catch (error) {
