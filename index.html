@@ -678,6 +678,60 @@ window.__sibContentPromise = (async () => {
     setText('#contact .contact-grid > div h2', data.contact?.heading);
     setText('#contact .contact-grid > div > p', data.contact?.description);
     setText('#contact .contact-item:nth-child(2) small', data.contact?.phoneDisplay);
+
+    // Rendu sécurisé des collections administrées depuis l'espace SIB.
+    const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    const safeUrl = value => {
+      try { const url = new URL(String(value || ''), location.origin); return ['http:','https:'].includes(url.protocol) ? url.href : ''; }
+      catch { return ''; }
+    };
+    const activeItems = value => Array.isArray(value) ? value.filter(item => item && item.active !== false && String(item.title || '').trim()) : [];
+    const imageMarkup = (value, alt, className='managed-image') => {
+      const url = safeUrl(value);
+      return url ? '<img class="'+className+'" src="'+esc(url)+'" alt="'+esc(alt)+'" loading="lazy" decoding="async">' : '';
+    };
+
+    const services = activeItems(data.servicesItems);
+    if (services.length) {
+      const target = document.querySelector('#services .cards');
+      if (target) target.innerHTML = services.map(item => '<article class="card reveal"><div class="iconbox">◈</div>'+imageMarkup(item.image,item.title)+'<h3>'+esc(item.title)+'</h3><p>'+esc(item.description || '')+'</p><a class="more" href="#devis">Demander une prestation →</a></article>').join('');
+    }
+
+    const products = activeItems(data.products);
+    if (products.length) {
+      const catalogue = document.querySelector('#catalogue .container');
+      if (catalogue) {
+        const section = document.createElement('div');
+        section.className = 'managed-products';
+        section.innerHTML = '<div class="section-head center"><span class="kicker">Catalogue</span><h2>Nos produits & équipements.</h2><p>Découvrez les produits et fournitures proposés par SIB.</p></div><div class="managed-product-grid">'+products.map(item => '<article class="managed-product-card">'+imageMarkup(item.image,item.title)+'<div class="managed-product-copy"><small>'+esc(item.category || 'Produit')+'</small><h3>'+esc(item.title)+'</h3><p>'+esc(item.description || '')+'</p><a class="more" href="#contact">Demander des informations →</a></div></article>').join('')+'</div>';
+        const existing = catalogue.querySelector('.managed-products');
+        if (existing) existing.replaceWith(section); else catalogue.insertBefore(section, catalogue.querySelector('.catalog-footer'));
+      }
+    }
+
+    const projects = activeItems(data.projects);
+    if (projects.length) {
+      const target = document.querySelector('#realisations .portfolio-grid');
+      if (target) target.innerHTML = projects.map((item,index) => '<article class="portfolio-card reveal"><div class="portfolio-visual">'+imageMarkup(item.image,item.title,'managed-project-image')+'<span class="portfolio-label">'+esc(item.client || 'Projet SIB')+'</span></div><div class="portfolio-content"><small>'+esc(item.year || 'Réalisation')+' / Portfolio</small><h3>'+esc(item.title)+'</h3><p>'+esc(item.description || '')+'</p><a class="more" href="#contact">Parler d’un projet similaire →</a></div></article>').join('');
+    }
+
+    const formations = activeItems(data.formationsItems);
+    if (formations.length) {
+      const target = document.querySelector('#formations .tags');
+      if (target) target.innerHTML = formations.map(item => '<span class="tag" title="'+esc(item.description || '')+'">'+esc(item.title)+(item.level ? ' · '+esc(item.level) : '')+(item.duration ? ' · '+esc(item.duration) : '')+'</span>').join('');
+    }
+
+    const partners = activeItems(data.partners);
+    if (partners.length) {
+      const target = document.querySelector('#partenaires .partners-track');
+      if (target) target.innerHTML = partners.map(item => {
+        const url = safeUrl(item.website);
+        const logo = imageMarkup(item.image,item.title,'partner-logo-direct');
+        const card = '<div class="partner-logo-card">'+logo+'<span class="partner-label">'+esc(item.title)+'</span></div>';
+        return url ? '<a class="managed-partner-link" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+card+'</a>' : card;
+      }).join('');
+    }
+
     return data;
   } catch (error) {
     console.warn('Contenu SIB distant indisponible :', error);
@@ -824,4 +878,18 @@ document.getElementById('contactForm').addEventListener('submit',e=>{e.preventDe
 #partenaires .partner-label{display:block;flex:0 0 auto;text-align:center;line-height:1.2;font-weight:700}
 #partenaires .partner-logo-image{display:none!important}
 @media(max-width:600px){#partenaires .partner-logo-card{padding:10px}#partenaires .partner-logo-direct{height:88px;max-height:88px}}
+
+/* Collections administrables : rendu responsive, sans dépendance externe */
+.managed-image{display:block;width:100%;max-height:150px;object-fit:cover;border-radius:10px;margin:0 0 12px}
+.managed-products{margin:34px 0 26px}.managed-product-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.managed-product-card{overflow:hidden;background:#fff;border:1px solid #e5ebf3;border-radius:14px;box-shadow:0 8px 25px #071a3608}
+.managed-product-card>.managed-image{height:170px;max-height:170px;margin:0;border-radius:0;object-fit:cover}
+.managed-product-copy{padding:17px}.managed-product-copy small{color:#0057B9;font-weight:800;font-size:10px;text-transform:uppercase;letter-spacing:.8px}
+.managed-product-copy h3{margin:7px 0;font-size:16px}.managed-product-copy p{font-size:13px;color:#687891}
+.managed-project-image{width:100%;height:100%;max-height:220px;object-fit:cover;position:absolute;inset:0;border-radius:0}
+#realisations .portfolio-visual{position:relative;overflow:hidden}
+#realisations .portfolio-visual:has(.managed-project-image) .portfolio-label{position:relative;z-index:1;background:#071a36d9;padding:8px 10px;border-radius:7px}
+.managed-partner-link{display:block;color:inherit;text-decoration:none}
+@media(max-width:850px){.managed-product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.managed-product-grid{grid-template-columns:1fr}.managed-product-card>.managed-image{height:190px}}
 </style>

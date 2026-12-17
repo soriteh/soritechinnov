@@ -17,5 +17,17 @@
     "heading": "Parlons de votre prochain projet.",
     "description": "Notre équipe est à votre écoute pour vos besoins informatiques, numériques, de formation et de communication.",
     "phoneDisplay": "+224 624 89 52 98 · +224 614 13 89 64"
+  },
+  "servicesItems": [],
+  "products": [],
+  "projects": [],
+  "formationsItems": [],
+  "partners": [],
+  "settings": {
+    "companyName": "Soritech Innov Business",
+    "companySlogan": "INNOVER • DÉVELOPPER • CONNECTER",
+    "companyAddress": "Guinée",
+    "companyEmail": "",
+    "companyWebsite": "https://soriteh.github.io/soritechinnov/"
   }
 }
