@@ -13,8 +13,8 @@ module.exports = async function handler(req, res) {
       return send(req, res, 400, { error: "Mot de passe invalide." });
     }
     if (!await verifyPassword(body.password)) return send(req, res, 401, { error: "Identifiants incorrects." });
-    setSessionCookie(res, createSession());
-    return send(req, res, 200, { authenticated: true });
+    const token = createSession();
+    return send(req, res, 200, { authenticated: true, token });
   } catch (error) {
     return send(req, res, 400, { error: error.message || "Requête invalide." });
   }
