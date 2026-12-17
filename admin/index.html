@@ -88,7 +88,7 @@ main{padding:30px clamp(18px,3vw,44px);min-width:0;max-width:1500px;width:100%;m
 </main>
 </div>
 <script>
-const API="https://soritechinnov-admin-api.vercel.app/api/admin", $=id=>document.getElementById(id);
+const API="/api/admin", $=id=>document.getElementById(id);
 let token=sessionStorage.getItem("sib_admin_token")||"", content=null, activeCollection=null;
 const defaults={hero:{kicker:"Technologie · Innovation · Performance",titleLead:"Le numérique au service de",titleHighlight:"vos ambitions.",description:"accompagne les entreprises, les organisations et les particuliers avec des services informatiques, des solutions numériques et des formations adaptées à leurs besoins."},services:{heading:"Des compétences pour faire avancer vos activités.",description:"SIB accompagne les entreprises, organisations et particuliers avec une approche globale : comprendre vos enjeux, mobiliser les bonnes compétences et vous proposer une solution adaptée."},formations:{heading:"Apprenez. Pratiquez. Progressez.",description:"SIB propose des formations orientées pratique pour renforcer vos compétences numériques et professionnelles."},contact:{heading:"Parlons de votre prochain projet.",description:"Notre équipe est à votre écoute pour vos besoins informatiques, numériques, de formation et de communication.",phoneDisplay:"+224 624 89 52 98 · +224 614 13 89 64"},servicesItems:[],products:[],projects:[],formationsItems:[],partners:[],settings:{companyName:"Soritech Innov Business",companySlogan:"INNOVER • DÉVELOPPER • CONNECTER",companyAddress:"Guinée",companyEmail:"",companyWebsite:"https://soriteh.github.io/soritechinnov/"}};
 const schemas={
