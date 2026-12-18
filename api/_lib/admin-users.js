@@ -71,7 +71,7 @@ async function audit(actorId, action, details = {}) {
 }
 function publicUser(u) {
   return { id:u.id, username:u.username, displayName:u.displayName, email:u.email || "",
-    role:u.role, active:u.active !== false, mustChangePassword:!!u.mustChangePassword,
+    role:u.role, active:u.active !== false, avatar:u.avatar || "", mustChangePassword:!!u.mustChangePassword,
     createdAt:u.createdAt, updatedAt:u.updatedAt };
 }
 module.exports = { readUsers, writeJson, USERS_PATH, AUDIT_PATH, hashPassword, checkPassword,
