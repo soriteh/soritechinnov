@@ -721,20 +721,6 @@ window.__sibContentPromise = (async () => {
       if (target) target.innerHTML = formations.map(item => '<span class="tag" title="'+esc(item.description || '')+'">'+esc(item.title)+(item.level ? ' · '+esc(item.level) : '')+(item.duration ? ' · '+esc(item.duration) : '')+'</span>').join('');
     }
 
-
-    // Rubriques personnalisées gérées depuis l'administration.
-    const customSections = Array.isArray(data.customSections) ? data.customSections.filter(x => x && x.active !== false && String(x.title || '').trim()) : [];
-    const insertBefore = { 'before-projects':'#realisations', 'before-partners':'#partenaires', 'before-contact':'#contact' };
-    customSections.forEach((item,index) => {
-      const section = document.createElement('section');
-      section.className = 'section' + (index % 2 ? ' soft' : '');
-      section.id = 'sib-section-' + (index + 1);
-      const cards = Array.isArray(item.items) ? item.items : [];
-      section.innerHTML = '<div class="container"><div class="section-head"><span class="kicker">'+esc(item.kicker || 'Soritech Innov Business')+'</span><h2>'+esc(item.title)+'</h2><p>'+esc(item.description || '')+'</p></div>'+(cards.length ? '<div class="cards">'+cards.map(label=>'<article class="card"><h3>'+esc(label)+'</h3></article>').join('')+'</div>' : '')+'</div>';
-      const target = document.querySelector(insertBefore[item.position] || '#realisations');
-      if (target && target.parentNode) target.parentNode.insertBefore(section,target);
-    });
-
     const partners = activeItems(data.partners);
     if (partners.length) {
       const target = document.querySelector('#partenaires .partners-track');
