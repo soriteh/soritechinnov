@@ -51,15 +51,16 @@ function sign(value) {
   return crypto.createHmac("sha256", process.env.SESSION_SECRET || "").update(value).digest("base64url");
 }
 
-function createSession() {
+function createSession(user) {
   const payload = Buffer.from(JSON.stringify({
     exp: Math.floor(Date.now() / 1000) + SESSION_SECONDS,
-    nonce: crypto.randomBytes(16).toString("hex")
+    nonce: crypto.randomBytes(16).toString("hex"),
+    userId: user.id, username: user.username, role: user.role
   })).toString("base64url");
   return payload + "." + sign(payload);
 }
 
-function verifySession(req) {
+function readSession(req) {
   if (!process.env.SESSION_SECRET || process.env.SESSION_SECRET.length < 32) return false;
   const authorization = req.headers.authorization || "";
   const token = authorization.startsWith("Bearer ") ? authorization.slice(7) : parseCookies(req.headers.cookie)[COOKIE];
@@ -71,11 +72,13 @@ function verifySession(req) {
   if (expected.length !== actual.length || !crypto.timingSafeEqual(expected, actual)) return false;
   try {
     const payload = JSON.parse(Buffer.from(parts[0], "base64url").toString("utf8"));
-    return Number(payload.exp) > Math.floor(Date.now() / 1000);
+    return Number(payload.exp) > Math.floor(Date.now() / 1000) ? payload : null;
   } catch {
-    return false;
+    return null;
   }
 }
+
+function verifySession(req) { return !!readSession(req); }
 
 function setSessionCookie(res, token) {
   res.setHeader("Set-Cookie", `${COOKIE}=${encodeURIComponent(token)}; HttpOnly; Secure; SameSite=None; Path=/; Max-Age=${SESSION_SECONDS}`);
