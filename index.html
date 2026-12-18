@@ -722,9 +722,10 @@ window.__sibContentPromise = (async () => {
     }
 
     const partners = activeItems(data.partners);
-    if (partners.length) {
-      const target = document.querySelector('#partenaires .partners-track');
-      if (target) target.innerHTML = partners.map((item,index) => {
+    const partnerSection = document.querySelector('#partenaires');
+    const partnerTrack = document.querySelector('#partenaires .partners-track');
+    if (partnerTrack) {
+      partnerTrack.innerHTML = partners.map((item,index) => {
         const url = safeUrl(item.website);
         const logo = item.image && item.image.includes('partners-sprite.webp')
           ? '<span class="partner-sprite-logo" role="img" aria-label="'+esc(item.title)+'" style="background-position:'+['0% 0%','33.333% 0%','66.667% 0%','100% 0%','0% 100%','33.333% 100%','66.667% 100%','100% 100%'][index%8]+'"></span>'
@@ -733,6 +734,7 @@ window.__sibContentPromise = (async () => {
         return url ? '<a class="managed-partner-link" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+card+'</a>' : card;
       }).join('');
     }
+    if (partnerSection) partnerSection.hidden = partners.length === 0;
 
     return data;
   } catch (error) {
