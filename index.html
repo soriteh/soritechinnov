@@ -724,9 +724,11 @@ window.__sibContentPromise = (async () => {
     const partners = activeItems(data.partners);
     if (partners.length) {
       const target = document.querySelector('#partenaires .partners-track');
-      if (target) target.innerHTML = partners.map(item => {
+      if (target) target.innerHTML = partners.map((item,index) => {
         const url = safeUrl(item.website);
-        const logo = imageMarkup(item.image,item.title,'partner-logo-direct');
+        const logo = item.image && item.image.includes('partners-sprite.webp')
+          ? '<span class="partner-sprite-logo" role="img" aria-label="'+esc(item.title)+'" style="--partner-index:'+index+'"></span>'
+          : imageMarkup(item.image,item.title,'partner-logo-direct');
         const card = '<div class="partner-logo-card">'+logo+'<span class="partner-label">'+esc(item.title)+'</span></div>';
         return url ? '<a class="managed-partner-link" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+card+'</a>' : card;
       }).join('');
@@ -892,4 +894,7 @@ document.getElementById('contactForm').addEventListener('submit',e=>{e.preventDe
 .managed-partner-link{display:block;color:inherit;text-decoration:none}
 @media(max-width:850px){.managed-product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.managed-product-grid{grid-template-columns:1fr}.managed-product-card>.managed-image{height:190px}}
+
+#partenaires .partner-sprite-logo{display:block;width:100%;height:112px;background-image:url('partners-sprite.webp');background-repeat:no-repeat;background-size:400% 200%;background-position:calc((var(--partner-index) % 4)*33.333%) calc(floor(var(--partner-index)/4)*100%);background-color:#fff}
+@media(max-width:600px){#partenaires .partner-sprite-logo{height:88px}}
 </style>
