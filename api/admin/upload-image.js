@@ -1,4 +1,5 @@
 const crypto = require("crypto");
+const { put } = require("@vercel/blob");
 const { cors, rejectMethod, send, readSession, readBody, isAllowedOrigin } = require("../_lib/admin-auth");
 const { readUsers } = require("../_lib/admin-users");
 
@@ -34,33 +35,20 @@ module.exports = async function handler(req, res) {
 
     const ext = match[1] === "jpeg" ? "jpg" : match[1];
     const path = "uploads/partners/" + Date.now() + "-" + crypto.randomUUID() + "." + ext;
-    const token = process.env.GITHUB_TOKEN;
-    if (!token) throw new Error("Le jeton GitHub n'est pas configuré dans Vercel.");
+    const blobToken = process.env.BLOB_READ_WRITE_TOKEN;
+    if (!blobToken) throw new Error("Stockage public des logos non configuré dans Vercel.");
 
-    const response = await fetch("https://api.github.com/repos/" + OWNER + "/" + REPO + "/contents/" + path, {
-      method: "PUT",
-      headers: {
-        "Authorization": "Bearer " + token,
-        "Accept": "application/vnd.github+json",
-        "X-GitHub-Api-Version": "2022-11-28",
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        message: "Upload partenaire depuis l'administration SIB",
-        content: buffer.toString("base64"),
-        branch: process.env.GITHUB_BRANCH || "main"
-      })
+    const blob = await put(path, buffer, {
+      access: "public",
+      token: blobToken,
+      addRandomSuffix: false,
+      contentType: mime,
+      cacheControlMaxAge: 31536000
     });
-    const result = await response.json().catch(() => ({}));
-    if (!response.ok) {
-      const error = new Error(result.message || "Impossible de publier le logo sur GitHub.");
-      error.status = response.status;
-      throw error;
-    }
 
     return send(req, res, 201, {
       uploaded: true,
-      url: "https://soriteh.github.io/soritechinnov/" + path,
+      url: blob.url,
       path,
       commit: result.commit && result.commit.sha
     });
