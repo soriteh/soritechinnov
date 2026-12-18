@@ -11,10 +11,10 @@ function token() {
   return process.env.BLOB_READ_WRITE_TOKEN;
 }
 async function readJson(path, fallback) {
-  const found = await list({ prefix: path, token: token() });
+  const found = await list({ prefix: path, access: "private", token: token() });
   const item = (found.blobs || []).find(x => x.pathname === path);
   if (!item) return fallback;
-  const result = await get(item.url, { token: token() });
+  const result = await get(item.url, { access: "private", token: token() });
   if (!result || !result.stream) return fallback;
   const raw = await new Response(result.stream).text();
   return JSON.parse(raw);
