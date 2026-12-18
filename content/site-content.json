@@ -22,7 +22,56 @@
   "products": [],
   "projects": [],
   "formationsItems": [],
-  "partners": [],
+  "partners": [
+    {
+      "title": "CATAB BTP",
+      "website": "",
+      "image": "https://soriteh.github.io/soritechinnov/partners-sprite.webp",
+      "active": true
+    },
+    {
+      "title": "CECIDE",
+      "website": "",
+      "image": "https://soriteh.github.io/soritechinnov/partners-sprite.webp",
+      "active": true
+    },
+    {
+      "title": "AFRIPERSE SARL",
+      "website": "",
+      "image": "https://soriteh.github.io/soritechinnov/partners-sprite.webp",
+      "active": true
+    },
+    {
+      "title": "APREGUI",
+      "website": "",
+      "image": "https://soriteh.github.io/soritechinnov/partners-sprite.webp",
+      "active": true
+    },
+    {
+      "title": "DHD",
+      "website": "",
+      "image": "https://soriteh.github.io/soritechinnov/partners-sprite.webp",
+      "active": true
+    },
+    {
+      "title": "AGIL",
+      "website": "",
+      "image": "https://soriteh.github.io/soritechinnov/partners-sprite.webp",
+      "active": true
+    },
+    {
+      "title": "RAGVD-GUINÉE",
+      "website": "",
+      "image": "https://soriteh.github.io/soritechinnov/partners-sprite.webp",
+      "active": true
+    },
+    {
+      "title": "ICONES BTP",
+      "website": "",
+      "image": "https://soriteh.github.io/soritechinnov/partners-sprite.webp",
+      "active": true
+    }
+  ],
   "settings": {
     "companyName": "Soritech Innov Business",
     "companySlogan": "INNOVER • DÉVELOPPER • CONNECTER",
