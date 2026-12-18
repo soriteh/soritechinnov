@@ -1,4 +1,5 @@
-const { cors, rejectMethod, send, verifySession, readBody } = require("../_lib/admin-auth");
+const { cors, rejectMethod, send, readSession, readBody } = require("../_lib/admin-auth");
+const { readUsers } = require("../_lib/admin-users");
 
 const OWNER = "soriteh";
 const REPO = "soritechinnov";
@@ -76,8 +77,13 @@ async function githubRequest(method, body) {
 module.exports = async function handler(req, res) {
   cors(req, res);
   if (rejectMethod(req, res, ["GET","PUT"])) return;
-  if (!verifySession(req)) return send(req, res, 401, { error: "Session expirée. Veuillez vous reconnecter." });
+  const session = readSession(req);
+  if (!session) return send(req, res, 401, { error: "Session expirée. Veuillez vous reconnecter." });
   try {
+    const users = await readUsers();
+    const actor = users.find(u => u.id === session.userId && u.active !== false);
+    if (!actor) return send(req, res, 401, { error: "Compte désactivé ou introuvable." });
+    if (req.method === "PUT" && actor.role === "editor") return send(req, res, 403, { error: "Le rôle Éditeur ne dispose pas du droit de publication." });
     if (req.method === "GET") {
       const data = await githubRequest("GET");
       const decoded = Buffer.from(data.content.replace(/\n/g, ""), "base64").toString("utf8");
