@@ -130,6 +130,6 @@ async function verifyPassword(password) {
 }
 
 module.exports = {
-  cors, rejectMethod, send, createSession, verifySession, isAllowedOrigin,
+  cors, rejectMethod, send, createSession, readSession, verifySession, isAllowedOrigin,
   setSessionCookie, clearSessionCookie, readBody, verifyPassword
 };
