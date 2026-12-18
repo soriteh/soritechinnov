@@ -41,7 +41,7 @@ function validContent(value) {
       if (item.active !== undefined && typeof item.active !== "boolean") return false;
     }
   }
-  if (value.customSections !== undefined) {\n    if (!Array.isArray(value.customSections) || value.customSections.length > 50) return false;\n    for (const section of value.customSections) {\n      if (!section || typeof section !== "object" || typeof section.title !== "string" || !section.title.trim() || section.title.length > 120) return false;\n      for (const key of ["kicker","description","position"]) if (section[key] !== undefined && (typeof section[key] !== "string" || section[key].length > 700)) return false;\n      if (section.items !== undefined && (!Array.isArray(section.items) || section.items.length > 50 || section.items.some(x => typeof x !== "string" || x.length > 300))) return false;\n      if (section.active !== undefined && typeof section.active !== "boolean") return false;\n    }\n  }\n  if (value.settings !== undefined) {
+  if (value.settings !== undefined) {
     if (!value.settings || typeof value.settings !== "object" || Array.isArray(value.settings)) return false;
     for (const [k,max] of Object.entries({companyName:120,companySlogan:160,companyAddress:180,companyEmail:160,companyWebsite:180})) {
       if (value.settings[k] !== undefined && (typeof value.settings[k] !== "string" || value.settings[k].length > max)) return false;
