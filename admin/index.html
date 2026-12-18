@@ -94,6 +94,22 @@ body:has(#loginView:not([hidden])){min-height:100vh;background:radial-gradient(c
 
 
 .partner-admin-thumb{display:inline-block;vertical-align:middle;width:78px;height:38px;margin-right:9px;background-image:url('../partners-sprite.webp');background-size:400% 200%;background-repeat:no-repeat;border:1px solid #e5ebf3;border-radius:5px;background-color:#fff}
+
+/* Fenêtre de confirmation SIB : remplace les alertes natives du navigateur */
+.sib-modal-backdrop{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;padding:18px;background:rgba(7,26,54,.58);backdrop-filter:blur(5px)}
+.sib-modal-backdrop[hidden]{display:none!important}
+.sib-modal{width:min(100%,460px);background:#fff;border:1px solid #e5ebf3;border-radius:20px;box-shadow:0 28px 90px rgba(7,26,54,.32);overflow:hidden;animation:sibModalIn .18s ease-out}
+@keyframes sibModalIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+.sib-modal-top{height:6px;background:linear-gradient(90deg,#0057B9 0%,#0057B9 70%,#FF7800 70%,#FF7800 100%)}
+.sib-modal-content{padding:27px 28px 22px;text-align:center}
+.sib-modal-icon{width:58px;height:58px;margin:0 auto 16px;border-radius:18px;display:grid;place-items:center;background:#fff3e8;color:#d96500;font-size:27px;font-weight:800}
+.sib-modal-icon.safe{background:#eaf3ff;color:#0057B9}
+.sib-modal h2{margin:0 0 9px;color:#071A36;font-size:20px;letter-spacing:-.3px}
+.sib-modal p{margin:0;color:#65758d;font-size:13px;line-height:1.65;white-space:pre-line}
+.sib-modal-actions{display:flex;justify-content:center;gap:10px;padding:0 24px 25px}
+.sib-modal-actions button{min-width:118px;border:0;border-radius:10px;padding:12px 17px;font-size:12px;font-weight:800}
+.sib-modal-cancel{background:#edf2f8;color:#34445e}.sib-modal-confirm{background:#0057B9;color:#fff}.sib-modal-confirm.danger{background:#c83b32}.sib-modal-actions button:focus-visible{outline:3px solid #ff780080;outline-offset:3px}
+@media(max-width:480px){.sib-modal-content{padding:24px 20px 18px}.sib-modal-actions{padding:0 18px 20px}.sib-modal-actions button{flex:1;min-width:0}}
 </style>
 </head>
 <body>
@@ -221,6 +237,21 @@ body:has(#loginView:not([hidden])){min-height:100vh;background:radial-gradient(c
  </section>
 </main>
 </div>
+
+<div class="sib-modal-backdrop" id="sibConfirmBackdrop" hidden>
+ <section class="sib-modal" role="alertdialog" aria-modal="true" aria-labelledby="sibConfirmTitle" aria-describedby="sibConfirmMessage">
+  <div class="sib-modal-top"></div>
+  <div class="sib-modal-content">
+   <div class="sib-modal-icon" id="sibConfirmIcon" aria-hidden="true">!</div>
+   <h2 id="sibConfirmTitle">Confirmer cette action</h2>
+   <p id="sibConfirmMessage"></p>
+  </div>
+  <div class="sib-modal-actions">
+   <button type="button" class="sib-modal-cancel" id="sibConfirmCancel">Annuler</button>
+   <button type="button" class="sib-modal-confirm" id="sibConfirmAccept">Confirmer</button>
+  </div>
+ </section>
+</div>
 <script>
 const API="https://soritechinnov-admin-api.vercel.app/api/admin", $=id=>document.getElementById(id);
 let token=sessionStorage.getItem("sib_admin_token")||"", content=null, activeCollection=null, currentUser=null;
@@ -254,8 +285,9 @@ $("add-"+name).onclick=()=>openEditor(name,-1);$("save-collection-"+name).onclic
 function renderRows(name){const s=schemas[name],term=$("search-"+name).value.toLowerCase(),filter=$("filter-"+name).value,items=content[s.key];const shown=items.map((x,i)=>({...x,_i:i})).filter(x=>(filter==="all"||(filter==="active"?x.active!==false:x.active===false))&&s.fields.some(f=>String(x[f[0]]||"").toLowerCase().includes(term)));$("rows-"+name).innerHTML=shown.length?shown.map(x=>'<tr>'+s.columns.map(c=>'<td class="'+(c==="title"?"row-title":"")+'">'+(name==="partners"&&c==="title"?'<span class="partner-admin-thumb" style="background-position:'+['0% 0%','33.333% 0%','66.667% 0%','100% 0%','0% 100%','33.333% 100%','66.667% 100%','100% 100%'][x._i%8]+'"></span>':'')+escapeHtml(String(x[c]||""))+'</td>').join("")+'<td><span class="pill '+(x.active===false?"off":"")+'">'+(x.active===false?"Masqué":"Visible")+'</span></td><td><div class="actions"><button class="btn secondary mini" data-edit="'+x._i+'">Modifier</button>'+(name==="partners"?'<button class="btn '+(x.active===false?"secondary":"danger")+' mini" data-toggle-partner="'+x._i+'">'+(x.active===false?"Restaurer":"Masquer")+'</button>':'<button class="btn danger mini" data-delete="'+x._i+'">Supprimer</button>')+'</div></td></tr>').join(""):'<tr><td colspan="'+(s.columns.length+2)+'" class="empty">Aucun élément. Cliquez sur Ajouter pour commencer.</td></tr>'; $("rows-"+name).querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>openEditor(name,Number(b.dataset.edit)));$("rows-"+name).querySelectorAll("[data-delete]").forEach(b=>b.onclick=()=>deleteItem(name,Number(b.dataset.delete)));$("rows-"+name).querySelectorAll("[data-toggle-partner]").forEach(b=>b.onclick=()=>togglePartnerVisibility(Number(b.dataset.togglePartner)))}
 function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function openEditor(name,index){const s=schemas[name],item=index<0?{active:true}:content[s.key][index],box=$("editor-"+name);box.hidden=false;box.innerHTML='<div class="editor-head"><h3>'+(index<0?"Ajouter un élément":"Modifier l’élément")+'</h3><button class="btn secondary mini" id="cancel-'+name+'">Fermer</button></div><div class="form-grid">'+s.fields.map(([key,label,max])=>'<div class="field '+(key==="description"?"full":"")+'"><label for="f-'+name+'-'+key+'">'+label+'</label>'+(key==="description"?'<textarea id="f-'+name+'-'+key+'" maxlength="'+max+'"></textarea>':'<input id="f-'+name+'-'+key+'" maxlength="'+max+'" '+(key==="image"||key==="website"?"type=\"url\"":"")+' placeholder="'+(key==="image"?"https://…":"")+'">')+'</div>').join("")+'</div><label class="checkline"><input type="checkbox" id="f-'+name+'-active"> Visible sur le site public</label><div class="actions"><button class="btn primary" id="save-'+name+'">Enregistrer</button><span class="status" id="editor-status-'+name+'"></span></div>';s.fields.forEach(([key])=>$("f-"+name+"-"+key).value=item[key]||"");$("f-"+name+"-active").checked=item.active!==false;$("cancel-"+name).onclick=()=>box.hidden=true;$("save-"+name).onclick=()=>{const value={};s.fields.forEach(([key])=>value[key]=$("f-"+name+"-"+key).value.trim());value.active=$("f-"+name+"-active").checked;if(!value.title){setStatus("editor-status-"+name,"Le nom / titre est obligatoire.","error");return}if(index<0)content[s.key].push(value);else content[s.key][index]=value;box.hidden=true;renderRows(name);updateDashboard();setStatus("status-"+name,"Modifications en attente d’enregistrement global.","ok")}}
-function togglePartnerVisibility(index){const item=content.partners[index];if(!item)return;const hiding=item.active!==false;const message=hiding?"Masquer ce partenaire du site public ? Son logo et ses informations seront conservés et pourront être restaurés.":"Restaurer ce partenaire sur le site public ?";if(!confirm(message))return;item.active=!hiding;renderRows("partners");updateDashboard();setStatus("status-partners",hiding?"Partenaire masqué. Ses données sont conservées. Cliquez sur « Enregistrer les modifications » pour publier.":"Partenaire restauré. Cliquez sur « Enregistrer les modifications » pour publier.","ok")}
-function deleteItem(name,index){if(!confirm("Supprimer définitivement cet élément du contenu ?"))return;content[schemas[name].key].splice(index,1);renderRows(name);updateDashboard();setStatus("status-"+name,"Suppression en attente d’enregistrement global.","ok")}
+function showConfirmModal({title="Confirmer cette action",message="",confirmText="Confirmer",cancelText="Annuler",danger=false}={}){return new Promise(resolve=>{const backdrop=$("sibConfirmBackdrop"),accept=$("sibConfirmAccept"),cancel=$("sibConfirmCancel"),icon=$("sibConfirmIcon"),previous=document.activeElement; $("sibConfirmTitle").textContent=title;$("sibConfirmMessage").textContent=message;accept.textContent=confirmText;cancel.textContent=cancelText;accept.className="sib-modal-confirm"+(danger?" danger":"");icon.textContent=danger?"!":"✓";icon.className="sib-modal-icon"+(danger?"":" safe");backdrop.hidden=false;document.body.style.overflow="hidden";const finish=value=>{backdrop.hidden=true;document.body.style.overflow="";accept.removeEventListener("click",yes);cancel.removeEventListener("click",no);backdrop.removeEventListener("click",outside);document.removeEventListener("keydown",keys);if(previous&&previous.focus)previous.focus();resolve(value)};const yes=()=>finish(true),no=()=>finish(false),outside=e=>{if(e.target===backdrop)no()},keys=e=>{if(e.key==="Escape"){e.preventDefault();no()}if(e.key==="Enter"&&backdrop.contains(document.activeElement)){e.preventDefault();yes()}};accept.addEventListener("click",yes);cancel.addEventListener("click",no);backdrop.addEventListener("click",outside);document.addEventListener("keydown",keys);cancel.focus()})}
+async function togglePartnerVisibility(index){const item=content.partners[index];if(!item)return;const hiding=item.active!==false;const accepted=await showConfirmModal({title:hiding?"Masquer ce partenaire ?":"Restaurer ce partenaire ?",message:hiding?"Le partenaire ne sera plus affiché sur le site public. Son logo et ses informations seront conservés. Vous pourrez le restaurer à tout moment.":"Ce partenaire sera de nouveau visible sur le site public.",confirmText:hiding?"Masquer le partenaire":"Restaurer",danger:false});if(!accepted)return;item.active=!hiding;renderRows("partners");updateDashboard();setStatus("status-partners",hiding?"Partenaire masqué. Ses données sont conservées. Cliquez sur « Enregistrer les modifications » pour publier.":"Partenaire restauré. Cliquez sur « Enregistrer les modifications » pour publier.","ok")}
+async function deleteItem(name,index){const item=content[schemas[name].key][index];if(!item)return;const accepted=await showConfirmModal({title:"Supprimer définitivement ?",message:"« "+(item.title||"Cet élément")+" » sera retiré du contenu administrable. Cette action ne peut pas être annulée.",confirmText:"Supprimer",cancelText:"Conserver",danger:true});if(!accepted)return;content[schemas[name].key].splice(index,1);renderRows(name);updateDashboard();setStatus("status-"+name,"Suppression en attente d’enregistrement global.","ok")}
 async function saveAll(statusId){try{const payload={...content};const res=await api("/content",{method:"PUT",body:JSON.stringify(payload)});setStatus(statusId,"Enregistré. Publication du site en cours via GitHub Pages.","ok");return true}catch(e){setStatus(statusId,e.message,"error");return false}}
 async function loadContent(){const d=await api("/content");content=normalize(d);fillHome();fillSettings();Object.keys(schemas).forEach(renderCollection);fillAbout();fillContact();updateDashboard();const hour=new Date().getHours();$("dashboardGreeting").textContent=hour<12?"Bonjour, bienvenue dans votre espace SIB.":hour<18?"Bon après-midi, bienvenue dans votre espace SIB.":"Bonsoir, bienvenue dans votre espace SIB."}
 
