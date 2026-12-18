@@ -98,7 +98,7 @@ function readBody(req) {
     let raw = "";
     req.on("data", chunk => {
       raw += chunk;
-      if (raw.length > 100000) {
+      if (raw.length > 3500000) {
         reject(new Error("Payload trop volumineux."));
         req.destroy();
       }
