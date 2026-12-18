@@ -7,8 +7,9 @@ const ITERATIONS = 310000;
 const ROLES = new Set(["super_admin", "admin", "editor"]);
 
 function token() {
-  if (!process.env.BLOB_READ_WRITE_TOKEN) throw new Error("Stockage privé non configuré.");
-  return process.env.BLOB_READ_WRITE_TOKEN;
+  const privateToken = process.env.SIB_PRIVATE_BLOB_READ_WRITE_TOKEN || process.env.BLOB_READ_WRITE_TOKEN;
+  if (!privateToken) throw new Error("Stockage privé non configuré.");
+  return privateToken;
 }
 async function readJson(path, fallback) {
   const found = await list({ prefix: path, access: "private", token: token() });
