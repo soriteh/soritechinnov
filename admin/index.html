@@ -26,14 +26,69 @@ main{padding:30px clamp(18px,3vw,44px);min-width:0;max-width:1500px;width:100%;m
 @media(max-width:700px){
  .sidebar{position:sticky;top:0;z-index:100;height:auto;max-height:none;box-shadow:0 5px 18px #071a3612}
 }
-</style>
+
+/* Login page refresh */
+body:has(#loginView:not([hidden])){min-height:100vh;background:radial-gradient(circle at 12% 18%,#0057b91c,transparent 32%),radial-gradient(circle at 90% 82%,#ff780014,transparent 28%),linear-gradient(135deg,#f5f8fc,#edf2f8)}
+.login-wrap{max-width:none;min-height:100vh;margin:0;padding:42px 18px;display:grid;place-items:center;position:relative;overflow:hidden}
+.login-wrap:before,.login-wrap:after{content:"";position:fixed;border:1px solid #0057b912;border-radius:50%;pointer-events:none}
+.login-wrap:before{width:420px;height:420px;top:-250px;right:-120px;box-shadow:0 0 0 35px #0057b906,0 0 0 70px #0057b904}
+.login-wrap:after{width:300px;height:300px;bottom:-210px;left:-90px;box-shadow:0 0 0 28px #ff780008,0 0 0 58px #ff780005}
+.login-shell{width:min(100%,440px);position:relative;z-index:1}
+.login-brand{display:flex;justify-content:center;align-items:center;gap:13px;margin:0 0 26px}
+.login-brand .brand-mark{width:54px;height:54px;border-radius:16px;font-size:18px;box-shadow:0 8px 20px #0057b928}
+.login-brand-copy strong{display:block;color:var(--navy);font-size:13px;letter-spacing:.35px}
+.login-brand-copy small{display:block;color:#667b98;font-size:9px;letter-spacing:1.15px;margin-top:4px}
+.login-card{background:#fff;border:1px solid #e3eaf3;border-radius:22px;padding:34px 34px 25px;box-shadow:0 24px 70px #071a3612}
+.login-symbol{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:#eaf2fc;color:var(--blue);font-size:24px;margin-bottom:20px}
+.login-card .eyebrow{font-size:10px;letter-spacing:1.45px}
+.login-card h1{color:var(--navy);font-size:29px;letter-spacing:-.8px;margin:8px 0 5px}
+.login-subtitle{font-size:13px;line-height:1.65;margin:0 0 26px;color:#718098}
+.login-card .field{gap:8px;margin-bottom:18px}
+.login-card .field label{font-size:12px;color:#34445e}
+.login-input-wrap{position:relative;display:flex;align-items:center}
+.login-input-wrap input{height:49px;padding:0 86px 0 42px;border-radius:11px;border-color:#dce5f0;background:#fbfcfe;font-size:13px}
+.login-input-wrap input:focus{background:#fff;border-color:var(--blue);box-shadow:0 0 0 4px #0057b914}
+.login-field-icon{position:absolute;left:14px;color:#7c8ca3;font-size:16px;z-index:1}
+.password-toggle{position:absolute;right:9px;border:0;background:transparent;color:var(--blue);font-size:11px;font-weight:750;padding:8px;cursor:pointer}
+.login-submit{height:49px;margin-top:4px;border-radius:11px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:13px;box-shadow:0 8px 18px #ff78002b;transition:transform .18s,box-shadow .18s}
+.login-submit:hover{transform:translateY(-1px);box-shadow:0 11px 22px #ff780038}
+.login-submit:disabled{opacity:.72;cursor:wait;transform:none}
+.login-arrow{font-size:18px;line-height:1}
+.login-status{min-height:18px;margin-top:12px;text-align:center}
+.login-security{border-top:1px solid #edf1f6;margin-top:20px;padding-top:17px;text-align:center;color:#8492a6;font-size:10px}
+.login-security span{color:#0b8a5a;margin-right:4px}
+.login-footer{text-align:center;margin-top:19px;color:#8a98aa;font-size:10px}
+@media(max-width:520px){.login-wrap{padding:24px 14px}.login-card{padding:27px 22px 22px;border-radius:18px}.login-card h1{font-size:26px}.login-brand{margin-bottom:20px}.login-brand .brand-mark{width:48px;height:48px}}
+\n</style>
 </head>
 <body>
 <section class="login-wrap" id="loginView">
- <div class="brand login-brand"><div class="brand-mark">SIB</div><div><strong>SORITECH INNOV BUSINESS</strong><small>INNOVER • DÉVELOPPER • CONNECTER</small></div></div>
- <div class="login-card"><span class="eyebrow">Espace sécurisé</span><h1>Administration SIB</h1><p>Connectez-vous pour gérer le site officiel.</p>
- <form id="loginForm"><div class="field"><label for="username">Identifiant</label><input id="username" autocomplete="username" required maxlength="40" value="admin"></div><div class="field"><label for="password">Mot de passe</label><input id="password" type="password" autocomplete="current-password" required maxlength="256"></div><button class="btn primary full" id="loginButton">Se connecter</button><div class="status" id="loginStatus" role="status" style="margin-top:12px"></div></form></div>
- <p class="muted" style="text-align:center;font-size:11px">Accès réservé aux administrateurs autorisés.</p>
+ <div class="login-shell">
+  <div class="login-brand">
+   <div class="brand-mark" aria-hidden="true">SIB</div>
+   <div class="login-brand-copy"><strong>SORITECH INNOV BUSINESS</strong><small>INNOVER • DÉVELOPPER • CONNECTER</small></div>
+  </div>
+  <div class="login-card">
+   <div class="login-symbol" aria-hidden="true">⌑</div>
+   <span class="eyebrow">ESPACE D’ADMINISTRATION</span>
+   <h1>Bienvenue</h1>
+   <p class="login-subtitle">Connectez-vous pour accéder à votre espace de gestion du site SIB.</p>
+   <form id="loginForm" novalidate>
+    <div class="field">
+     <label for="username">Identifiant</label>
+     <div class="login-input-wrap"><span class="login-field-icon" aria-hidden="true">♙</span><input id="username" name="username" type="text" autocomplete="username" placeholder="Votre identifiant" required maxlength="40" autocapitalize="none" spellcheck="false"></div>
+    </div>
+    <div class="field">
+     <label for="password">Mot de passe</label>
+     <div class="login-input-wrap"><span class="login-field-icon" aria-hidden="true">▣</span><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Votre mot de passe" required maxlength="256"><button type="button" class="password-toggle" id="togglePassword" aria-label="Afficher le mot de passe" aria-pressed="false">Afficher</button></div>
+    </div>
+    <button class="btn primary full login-submit" id="loginButton" type="submit"><span id="loginButtonText">Se connecter</span><span class="login-arrow" aria-hidden="true">→</span></button>
+    <div class="status login-status" id="loginStatus" role="status" aria-live="polite"></div>
+   </form>
+   <div class="login-security"><span aria-hidden="true">◈</span> Connexion sécurisée · Accès réservé au personnel autorisé</div>
+  </div>
+  <div class="login-footer">© 2026 Soritech Innov Business</div>
+ </div>
 </section>
 <div class="app" id="appView" hidden>
 <aside class="sidebar">
@@ -151,7 +206,9 @@ function openEditor(name,index){const s=schemas[name],item=index<0?{active:true}
 function deleteItem(name,index){if(!confirm("Supprimer définitivement cet élément du contenu ?"))return;content[schemas[name].key].splice(index,1);renderRows(name);updateDashboard();setStatus("status-"+name,"Suppression en attente d’enregistrement global.","ok")}
 async function saveAll(statusId){try{const payload={...content};const res=await api("/content",{method:"PUT",body:JSON.stringify(payload)});setStatus(statusId,"Enregistré. Publication du site en cours via GitHub Pages.","ok");return true}catch(e){setStatus(statusId,e.message,"error");return false}}
 async function loadContent(){const d=await api("/content");content=normalize(d);fillHome();fillSettings();Object.keys(schemas).forEach(renderCollection);fillAbout();fillContact();updateDashboard();const hour=new Date().getHours();$("dashboardGreeting").textContent=hour<12?"Bonjour, bienvenue dans votre espace SIB.":hour<18?"Bon après-midi, bienvenue dans votre espace SIB.":"Bonsoir, bienvenue dans votre espace SIB."}
-$("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginButton").disabled=true;setStatus("loginStatus","Vérification…");try{const r=await api("/login",{method:"POST",body:JSON.stringify({username:$("username").value,password:$("password").value})});token=r.token;sessionStorage.setItem("sib_admin_token",token);$("password").value="";showApp(true);currentUser=r.user;configureAdminNav();await loadContent()}catch(err){setStatus("loginStatus",err.message,"error")}finally{$("loginButton").disabled=false}});
+
+$("togglePassword").addEventListener("click",()=>{const field=$("password"),visible=field.type==="password";field.type=visible?"text":"password";$("togglePassword").textContent=visible?"Masquer":"Afficher";$("togglePassword").setAttribute("aria-label",visible?"Masquer le mot de passe":"Afficher le mot de passe");$("togglePassword").setAttribute("aria-pressed",String(visible));});
+\n$("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginButton").disabled=true;$("loginButtonText").textContent="Vérification…";setStatus("loginStatus","Vérification de vos accès…");try{const r=await api("/login",{method:"POST",body:JSON.stringify({username:$("username").value,password:$("password").value})});token=r.token;sessionStorage.setItem("sib_admin_token",token);$("password").value="";showApp(true);currentUser=r.user;configureAdminNav();await loadContent()}catch(err){setStatus("loginStatus",err.message,"error")}finally{$("loginButton").disabled=false;$("loginButtonText").textContent="Se connecter"}});
 $("logoutButton").onclick=async()=>{try{await api("/logout",{method:"POST"})}finally{token="";sessionStorage.removeItem("sib_admin_token");showApp(false)}};
 $("saveHome").onclick=async()=>{content={...content,...collectHome()};await saveAll("homeStatus")};
 $("saveSettings").onclick=async()=>{content.settings=collectSettings();await saveAll("settingsStatus")};
