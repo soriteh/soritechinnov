@@ -49,8 +49,7 @@ module.exports = async function handler(req, res) {
     return send(req, res, 201, {
       uploaded: true,
       url: blob.url,
-      path,
-      commit: result.commit && result.commit.sha
+      path
     });
   } catch (error) {
     const status = error.status === 409 ? 409 : error.status === 422 ? 400 : 500;
