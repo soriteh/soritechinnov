@@ -326,7 +326,7 @@ function openEditor(name,index){
     if(!saved){
      if(index<0)content[schema.key].pop();else content[schema.key][index]=previous;
      renderRows(name);updateDashboard();
-     setStatus("status-"+name,"Échec de publication : le partenaire a été restauré. Consultez le message d’erreur ci-dessus pour connaître la cause exacte.","error");
+     /* Conserver le message précis renvoyé par saveAll(). */
     }
    });
   }else setStatus("status-"+name,"Modifications en attente d’enregistrement global.","ok");
