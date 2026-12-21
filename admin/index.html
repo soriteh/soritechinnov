@@ -317,8 +317,19 @@ function openEditor(name,index){
   const value={};schema.fields.forEach(([key])=>value[key]=$("f-"+name+"-"+key).value.trim());
   value.active=$("f-"+name+"-active").checked;
   if(!value.title){setStatus("editor-status-"+name,"Le nom / titre est obligatoire.","error");return}
+  const previous=index<0?null:{...content[schema.key][index]};
   if(index<0)content[schema.key].push(value);else content[schema.key][index]=value;
-  box.hidden=true;renderRows(name);updateDashboard();setStatus("status-"+name,"Modifications en attente d’enregistrement global.","ok")
+  box.hidden=true;renderRows(name);updateDashboard();
+  if(name==="partners"){
+   setStatus("status-"+name,"Publication du partenaire sur le site…","");
+   saveAll("status-"+name).then(saved=>{
+    if(!saved){
+     if(index<0)content[schema.key].pop();else content[schema.key][index]=previous;
+     renderRows(name);updateDashboard();
+     setStatus("status-"+name,"Échec de publication : le partenaire a été restauré dans l’administration.","error");
+    }
+   });
+  }else setStatus("status-"+name,"Modifications en attente d’enregistrement global.","ok");
  };
 }
 function optimizePartnerLogo(file){
